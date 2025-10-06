@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Upload {
+  id          Int      @id @default(autoincrement())
+  uploadId    String   @unique
+  fileName    String
+  filePath    String?
+  format      String
+  country     String?
+  erp         String?
+  content     String?
+  signedUrl   String?
+  createdAt   DateTime @default(now())
+
+  // ✅ Add these:
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  uploadId    String
+  fileName    String
+  format      String
+  schemaMatch Json
+  ruleChecks  Json
+  readinessLabel String
+  scores      Json
+  dataPreview Json
+  country     String
+  erp         String
+  technicalReadiness Json?
+  downloadUrl String
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  password     String
+  refreshToken String?   // nullable because user may not be logged in
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  uploads      Upload[]
+}
+
+model CollectionsField {
+  id            Int      @id @default(autoincrement())
+  collection    String   // e.g. "readiness_report"
+  field         String   // e.g. "readinessLabel"
+  label         String   // e.g. "Readiness Label"
+  type          String?  // e.g. "string", "int", "date"
+  interface     String?  // UI type: TEXT, DROPDOWN, CHECKBOX
+  is_required   Boolean? @default(false)
+  hidden        Boolean? @default(false)
+  readonly      Boolean? @default(false)
+  sort          Int?     // ordering
+  width         String?  // e.g. "full", "half"
+  length        Int?     // field length (like varchar(255))
+  regex         String?  // optional regex validation
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([collection, field], name: "collection_field_unique")
+}
