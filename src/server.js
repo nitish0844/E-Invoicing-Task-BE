@@ -15,10 +15,9 @@ const app = express();
 
 app.use(
   cors({
-    origin: "http://localhost:3001", // frontend origin
+    origin: "*",
     methods: ["GET", "POST", "PUT", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true, // if you use cookies/auth headers
   })
 );
 
