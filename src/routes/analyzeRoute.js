@@ -239,11 +239,11 @@ router.post("/", authenticateToken, async (req, res) => {
       const { data: signedUrlData, error: signedUrlError } =
         await supabase.storage
           .from("analysis-uploads")
-          .createSignedUrl(uploadRecord.filePath, 60 * 60);
+          .getPublicUrl(uploadRecord.filePath);
 
       if (signedUrlError)
         console.error("Error generating signed URL:", signedUrlError);
-      else downloadUrl = signedUrlData.signedUrl;
+      else downloadUrl = signedUrlData.publicUrl;
     }
 
     // --- Save report ---
@@ -350,14 +350,14 @@ router.get("/download/:reportId", authenticateToken, async (req, res) => {
     // --- Generate signed URL ---
     const { data: signedUrlData, error: signedUrlError } = await supabase.storage
       .from(bucketName)
-      .createSignedUrl(filePath, 60 * 60); // valid for 1 hour
+      .getPublicUrl(filePath); // valid for 1 hour
 
     if (signedUrlError) throw signedUrlError;
 
     return sendResponse(res, {
       status: "success",
       message: "Report generated successfully",
-      data: { downloadUrl: signedUrlData.signedUrl },
+      data: { downloadUrl: signedUrlData?.publicUrl },
     });
   } catch (err) {
     console.error(err);

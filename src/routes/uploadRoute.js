@@ -40,7 +40,7 @@ router.post("/", authenticateToken, upload.single("file"), async (req, res) => {
       const { data: signedUrlData, error: signedUrlError } =
         await supabase.storage
           .from(bucketName)
-          .createSignedUrl(filePath, 60 * 60);
+          .getPublicUrl(filePath);
       if (signedUrlError)
         throw new Error(
           `Failed to generate signed URL: ${signedUrlError.message}`
@@ -50,7 +50,7 @@ router.post("/", authenticateToken, upload.single("file"), async (req, res) => {
         uploadId,
         fileName: req.file.originalname,
         filePath, // store **bucket path**, NOT signed URL
-        signedUrl: signedUrlData.signedUrl, // optional
+        signedUrl: signedUrlData.publicUrl, // optional
         format: req.file.mimetype.includes("csv") ? "csv" : "json",
         userId,
       };
